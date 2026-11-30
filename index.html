@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0e11">
+  <title>PulseQuant — Global Market Terminal</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">P</span><span><b>PulseQuant</b><small>GLOBAL MARKET TERMINAL</small></span></a>
+  <div class="market-status"><i id="statusDot"></i><span id="feedStatus">CONNECTING</span><span class="divider"></span><span>GLOBAL MARKETS</span></div>
+  <div class="top-actions"><span id="utcClock">--:--:-- UTC</span><button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button></div>
+</header>
+
+<main class="app-shell">
+  <aside class="watch-panel">
+    <div class="panel-heading"><b>Markets</b><span class="muted">LIVE</span></div>
+    <label class="search"><span>⌕</span><input id="symbolSearch" placeholder="Search markets"></label>
+    <div id="watchlist" class="watchlist"></div>
+    <div class="watch-foot">Crypto quotes in USDT · Stocks in local currency</div>
+  </aside>
+
+  <section class="workspace">
+    <div class="instrument-head">
+      <div class="instrument-title">
+        <div class="coin-icon" id="coinIcon">₿</div>
+        <div><div class="symbol-line"><h1 id="symbolName">BTC / USDT</h1><span class="market-tag" id="marketTag">BINANCE</span></div><div class="instrument-sub" id="instrumentSub">Bitcoin · Spot</div></div>
+      </div>
+      <div class="quote-block"><strong id="lastPrice">—</strong><span id="dayChange">—</span><small id="quoteCurrency">LAST PRICE · USDT</small></div>
+      <div class="ohlc-strip">
+        <span>O <b id="dayOpen">—</b></span><span>H <b id="dayHigh">—</b></span><span>L <b id="dayLow">—</b></span><span>VOL <b id="dayVol">—</b></span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="timeframes" id="timeframes">
+        <button data-interval="1m">1m</button><button data-interval="5m" class="active">5m</button><button data-interval="15m">15m</button><button data-interval="1h">1h</button><button data-interval="4h">4h</button><button data-interval="1d">1D</button><button data-interval="1w">1W</button>
+      </div>
+      <span class="tool-divider"></span>
+      <div class="chart-types"><button class="active" data-charttype="candle" title="Candles">▥</button><button data-charttype="line" title="Line">⌁</button></div>
+      <span class="tool-divider"></span>
+      <div class="indicators">
+        <label><input type="checkbox" id="emaToggle" checked> EMA 20</label>
+        <label><input type="checkbox" id="smaToggle"> SMA 50</label>
+        <label><input type="checkbox" id="bbToggle"> Bollinger</label>
+        <label><input type="checkbox" id="rsiToggle"> RSI</label>
+        <label><input type="checkbox" id="volumeToggle" checked> Volume</label>
+      </div>
+      <div class="toolbar-right"><button id="resetZoom" class="tool-btn">Reset view</button></div>
+    </div>
+
+    <div class="chart-area">
+      <div class="chart-tools" aria-label="Chart drawing tools">
+        <button class="drawing-tool active" data-draw="crosshair" title="Crosshair" aria-label="Crosshair">＋</button>
+        <button class="drawing-tool" data-draw="trendline" title="Trendline" aria-label="Trendline">／</button>
+        <button class="drawing-tool" data-draw="horizontal" title="Horizontal price line" aria-label="Horizontal price line">━</button>
+        <button class="drawing-tool" data-draw="fib" title="Fibonacci retracement" aria-label="Fibonacci retracement">F</button>
+        <button class="drawing-tool" data-draw="measure" title="Measure price and time distance" aria-label="Measure">↔</button>
+        <button class="drawing-tool" data-draw="clear" title="Clear drawings" aria-label="Clear drawings">⌫</button>
+      </div>
+      <div id="chart" class="chart"></div>
+      <canvas id="chartDrawingOverlay" class="chart-drawing-overlay" aria-label="Chart drawing surface"></canvas>
+      <div class="chart-watermark">PULSEQUANT</div>
+      <div id="chartNotice" class="chart-notice">Loading market candles…</div>
+    </div>
+
+    <div class="below-chart">
+      <section class="analysis-panel">
+        <div class="section-title"><b>Market intelligence</b><span id="analysisTime" class="muted">UPDATING</span></div>
+        <div class="signal-row"><div><span class="eyebrow">DIRECTIONAL BIAS</span><strong id="prediction">NEUTRAL</strong></div><div class="score-wrap"><span class="eyebrow">SIGNAL STRENGTH</span><strong id="signalStrength">—</strong></div></div>
+        <div class="meter"><i id="signalMeter"></i></div>
+        <p id="predictionReason" class="analysis-copy">Waiting for sufficient market data.</p>
+        <div class="levels-grid">
+          <div><small>REFERENCE PRICE</small><b id="refPrice">—</b></div>
+          <div><small>ATR (14)</small><b id="atrValue">—</b></div>
+          <div><small>MODEL STOP</small><b id="stopLevel">—</b></div>
+          <div><small>MODEL TARGET</small><b id="targetLevel">—</b></div>
+        </div>
+        <p class="risk-note">Research signal only. The strength score is a rule-based indicator score, not a calibrated probability or guaranteed forecast.</p>
+      </section>
+      <section class="indicator-panel">
+        <div class="section-title"><b>Technical readings</b><span class="muted">LIVE CALCULATION</span></div>
+        <div class="reading"><span>RSI (14)</span><b id="rsiValue">—</b><em id="rsiState">—</em></div>
+        <div class="reading"><span>MACD histogram</span><b id="macdValue">—</b><em id="macdState">—</em></div>
+        <div class="reading"><span>EMA trend</span><b id="emaValue">—</b><em id="emaState">—</em></div>
+        <div class="reading"><span>20-bar volatility</span><b id="volValue">—</b><em id="volState">—</em></div>
+      </section>
+    </div>
+
+    <section class="pattern-panel">
+      <div class="section-title"><b>Candlestick pattern scanner</b><span id="patternStatus" class="muted">SCANNING CLOSED BARS</span></div>
+      <div id="patternResult" class="pattern-result"><b>Waiting for candles</b><span>Patterns are checked against OHLC candle structure. Confirmation is required.</span></div>
+    </section>
+
+    <section class="paper-panel">
+      <div class="section-title"><b>Paper trading</b><span class="muted">CRYPTO USDT ONLY · SIMULATED</span></div>
+      <div class="paper-controls">
+        <label>Order size (USDT) <div class="amount-input"><span>USDT</span><input id="orderSize" type="number" min="1" step="1" value="100"></div></label>
+        <label>Stop loss <select id="riskMode"><option value="1.5">1.5 × ATR</option><option value="2">2 × ATR</option><option value="1">1 × ATR</option><option value="2.5">2.5 × ATR</option></select></label>
+        <label>Take profit <select id="rewardMode"><option value="1.5">1.5R</option><option value="2" selected>2R</option><option value="3">3R</option></select></label>
+        <button id="buyPaper" class="buy-btn">BUY / LONG</button><button id="sellPaper" class="sell-btn">SELL / SHORT</button>
+      </div>
+      <div class="paper-summary"><span>Demo balance <b id="demoBalance">$10,000.00</b></span><span>Open position <b id="openPosition">None</b></span><button id="closePosition" class="tool-btn" disabled>Close position</button><button id="resetPaper" class="tool-btn">Reset demo</button></div>
+      <div id="paperMessage" class="paper-message">Paper trading is for testing mechanics only. No exchange orders are sent.</div>
+    </section>
+    <footer>Market data: Binance crypto + Yahoo Finance chart data via browser proxy for equities · Chart engine: TradingView Lightweight Charts™ · Paper trading only.</footer>
+  </section>
+
+  <aside class="right-panel">
+    <div class="section-title"><b>Market snapshot</b><span class="muted">24H</span></div>
+    <div class="snapshot"><small>24H CHANGE</small><b id="snapChange">—</b></div>
+    <div class="snapshot"><small>24H HIGH</small><b id="snapHigh">—</b></div>
+    <div class="snapshot"><small>24H LOW</small><b id="snapLow">—</b></div>
+    <div class="snapshot"><small>24H QUOTE VOLUME</small><b id="snapVolume">—</b></div>
+    <div class="right-divider"></div>
+    <div class="section-title"><b>Quick guide</b></div>
+    <div class="guide-item"><b>EMA 20</b><p>Short-term trend reference. Price above the EMA can indicate positive momentum.</p></div>
+    <div class="guide-item"><b>RSI 14</b><p>Momentum oscillator. Above 70 is often considered overbought; below 30 oversold.</p></div>
+    <div class="guide-item"><b>Bollinger Bands</b><p>Volatility envelope around a moving average. Bands are not standalone buy/sell signals.</p></div>
+    <div class="guide-item"><b>ATR 14</b><p>Average True Range estimates movement size; it does not indicate direction.</p></div>
+    <div class="right-divider"></div>
+    <div class="section-title"><b>Drawings</b><button id="clearDrawings" class="text-btn">Clear all</button></div>
+    <p class="guide-copy">Select the horizontal-line tool, then click a price level on the chart to add a level.</p>
+    <div id="drawingList" class="drawing-list">No drawings yet.</div>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
